@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TobiDub Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0F1117; color: #E5E7EB; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; min-height: 100vh; }
+
+        .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #0F1117; }
+        .login-card { background: #1B1D26; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 40px; width: 90%; max-width: 400px; text-align: center; }
+        .login-logo { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+        .login-logo span:first-child { color: white; }
+        .login-logo span:last-child { color: #3B82F6; }
+        .login-title { font-size: 1.1rem; color: #9CA3AF; margin-bottom: 30px; }
+
+        .sidebar { position: fixed; left: 0; top: 0; width: 260px; background: rgba(27,29,38,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-right: 1px solid rgba(255,255,255,0.06); height: 100vh; padding-top: 20px; z-index: 100; transition: transform 0.3s ease; }
+        .sidebar-logo { padding: 0 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 20px; }
+        .sidebar-logo h2 { font-size: 1.5rem; font-weight: 800; }
+        .sidebar-logo h2 span:first-child { color: white; }
+        .sidebar-logo h2 span:last-child { color: #3B82F6; }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav li a { display: flex; align-items: center; padding: 12px 24px; color: #9CA3AF; font-size: 0.9rem; text-decoration: none; transition: all 0.3s; border-left: 3px solid transparent; cursor: pointer; }
+        .sidebar-nav li a:hover { color: white; background: rgba(59,130,246,0.1); }
+        .sidebar-nav li a.active { color: white; background: rgba(59,130,246,0.1); border-left-color: #3B82F6; }
+        .sidebar-nav li a svg { width: 18px; height: 18px; margin-right: 10px; flex-shrink: 0; }
+        .logout-btn { position: absolute; bottom: 20px; left: 24px; right: 24px; padding: 12px; background: rgba(239,68,68,0.15); color: #ef4444; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .logout-btn:hover { background: rgba(239,68,68,0.25); }
+
+        .main-content { margin-left: 260px; padding: 30px; }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .hamburger { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: #1B1D26; border: 1px solid rgba(255,255,255,0.06); border-radius: 18px; padding: 24px; transition: all 0.3s; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+        .stat-card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+        .stat-card-icon.blue { background: rgba(59,130,246,0.15); color: #3B82F6; }
+        .stat-card-icon.green { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .stat-card-icon.yellow { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .stat-card-icon.purple { background: rgba(168,85,247,0.15); color: #a855f7; }
+        .stat-card h3 { font-size: 1.8rem; font-weight: 800; }
+        .stat-card p { font-size: 0.85rem; color: #9CA3AF; }
+
+        .table-container { background: #1B1D26; border-radius: 18px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        table thead { background: rgba(59,130,246,0.1); }
+        table th { padding: 14px 16px; text-align: left; font-size: 0.8rem; font-weight: 600; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.5px; }
+        table td { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.9rem; }
+        table tr:hover { background: rgba(255,255,255,0.02); }
+
+        .btn { padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; transition: all 0.3s; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: #3B82F6; color: white; }
+        .btn-primary:hover { background: #60A5FA; transform: translateY(-2px); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-danger { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .btn-danger:hover { background: rgba(239,68,68,0.25); }
+        .btn-success { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .btn-success:hover { background: rgba(34,197,94,0.25); }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #D1D5DB; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; color: white; font-size: 0.9rem; outline: none; transition: all 0.3s; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+        .form-group select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239CA3AF' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+        .form-group input[type="file"] { padding: 10px; }
+        .form-group input[type="file"]::file-selector-button { padding: 6px 12px; background: #3B82F6; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 10px; }
+
+        .modal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+        .modal.active { display: flex; }
+        .modal-content { background: #1B1D26; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 30px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .modal-header h2 { font-size: 1.3rem; font-weight: 700; }
+        .modal-close { background: none; border: none; color: #9CA3AF; font-size: 1.5rem; cursor: pointer; transition: color 0.3s; }
+        .modal-close:hover { color: white; }
+        .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+        .badge.airing { background: rgba(34,197,94,0.15); color: #22c55e; }
+        .badge.completed { background: rgba(59,130,246,0.15); color: #3B82F6; }
+        .badge.upcoming { background: rgba(251,191,36,0.15); color: #fbbf24; }
+
+        .search-filter-bar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+        .search-input { flex: 1; min-width: 200px; }
+        .action-buttons { display: flex; gap: 8px; }
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .section-header h2 { font-size: 1.5rem; font-weight: 700; }
+
+        .genre-chips { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+        .genre-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; background: #1B1D26; border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; font-size: 0.9rem; }
+        .genre-chip button { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1rem; line-height: 1; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; }
+        .toast { background: #1B1D26; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 16px 24px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; animation: slideIn 0.3s ease; }
+        .toast.success { border-left: 4px solid #22c55e; }
+        .toast.error { border-left: 4px solid #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+        .sidebar-overlay.active { display: block; }
+
+        .loading-spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .empty-state { text-align: center; padding: 40px; color: #9CA3AF; font-size: 0.9rem; }
+        .preview-img { max-width: 120px; margin-top: 8px; border-radius: 8px; display: none; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 16px; }
+            .hamburger { display: block; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .search-filter-bar { flex-direction: column; }
+            .search-input { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logo"><span>Tobi</span><span>Dub</span></div>
+            <h2 class="login-title">Admin Panel ga kirish</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="loginPassword" placeholder="Parol" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;padding:14px;" id="loginBtn">Kirish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard" id="adminDashboard" style="display:none;">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <h2><span>Tobi</span><span>Dub</span> Admin</h2>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a class="active" data-section="dashboard">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    Dashboard
+                </a></li>
+                <li><a data-section="anime">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="17" y1="7" x2="22" y2="7"></line><line x1="17" y1="17" x2="22" y2="17"></line></svg>
+                    Anime
+                </a></li>
+                <li><a data-section="episodes">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Episodes
+                </a></li>
+                <li><a data-section="categories">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                    Categories
+                </a></li>
+                <li><a data-section="settings">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    Settings
+                </a></li>
+            </ul>
+            <button class="logout-btn" id="logoutBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                Chiqish
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <div class="header-bar">
+                <button class="hamburger" id="hamburgerBtn">&#9776;</button>
+                <h1 id="pageTitle">Dashboard</h1>
+                <div></div>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="page-section active" id="section-dashboard">
+                <h2 style="margin-bottom:24px;">Xush kelibsiz, Admin!</h2>
+                <div class="cards-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-icon blue">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                        </div>
+                        <h3 id="statAnime">0</h3>
+                        <p>Jami Anime</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon green">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        </div>
+                        <h3 id="statEpisodes">0</h3>
+                        <p>Jami Episode</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon yellow">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <h3 id="statDubbers">0</h3>
+                        <p>Faol Dubberlar</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon purple">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </div>
+                        <h3 id="statViews">0</h3>
+                        <p>Sayt safari</p>
+                    </div>
+                </div>
+                <h3 style="margin-bottom:16px;">So'nggi anime</h3>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>#</th><th>Nomi</th><th>Status</th><th>Reyting</th></tr></thead>
+                        <tbody id="recentAnimeTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Anime Section -->
+            <div class="page-section" id="section-anime">
+                <div class="section-header">
+                    <h2>Anime boshqaruvi</h2>
+                    <button class="btn btn-primary" id="addAnimeBtn">Yangi anime +</button>
+                </div>
+                <div class="search-filter-bar">
+                    <input type="text" class="form-group search-input" id="animeSearch" placeholder="Anime qidirish...">
+                    <select class="form-group" id="animeStatusFilter" style="width:auto;min-width:150px;">
+                        <option value="">Hammasi</option>
+                        <option value="Airing">Airing</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Upcoming">Upcoming</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>#</th><th>Nomi</th><th>Status</th><th>Janr</th><th>Reyting</th><th>Amallar</th></tr></thead>
+                        <tbody id="animeTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Episodes Section -->
+            <div class="page-section" id="section-episodes">
+                <div class="section-header">
+                    <h2>Epizodlar boshqaruvi</h2>
+                    <button class="btn btn-primary" id="addEpisodeBtn">Yangi epizod +</button>
+                </div>
+                <div class="search-filter-bar">
+                    <select class="form-group" id="episodeAnimeFilter" style="width:auto;min-width:200px;">
+                        <option value="">Barcha animelar</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>#</th><th>Anime</th><th>Epizod</th><th>Player</th><th>URL</th><th>Amallar</th></tr></thead>
+                        <tbody id="episodesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Categories Section -->
+            <div class="page-section" id="section-categories">
+                <div class="section-header">
+                    <h2>Kategoriyalar</h2>
+                    <button class="btn btn-primary" id="addGenreBtn">Yangi janr +</button>
+                </div>
+                <div class="genre-chips" id="genreChips"></div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="page-section" id="section-settings">
+                <div class="section-header"><h2>Sozlamalar</h2></div>
+                <div class="table-container" style="padding:24px;">
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label>Sayt nomi</label>
+                            <input type="text" id="settingSiteName" placeholder="TobiDub">
+                        </div>
+                        <div class="form-group">
+                            <label>Logo</label>
+                            <div style="display:flex;gap:10px;align-items:center;">
+                                <input type="file" accept="image/*" id="logoFile">
+                                <span style="color:#9CA3AF;font-size:0.8rem;">yoki</span>
+                                <input type="text" id="settingLogo" placeholder="Logo URL" style="flex:1;">
+                            </div>
+                            <img id="logoPreview" class="preview-img">
+                        </div>
+                        <div class="form-group">
+                            <label>Telegram link</label>
+                            <input type="text" id="settingTelegram" placeholder="https://t.me/tobidub">
+                        </div>
+                        <div class="form-group">
+                            <label>Footer matni</label>
+                            <textarea id="settingFooter" placeholder="Footer matni..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>SEO Title</label>
+                            <input type="text" id="settingSeoTitle" placeholder="TobiDub - Anime Uzbek tilida">
+                        </div>
+                        <div class="form-group">
+                            <label>SEO Description</label>
+                            <textarea id="settingSeoDesc" placeholder="SEO tavsifi..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Favicon</label>
+                            <div style="display:flex;gap:10px;align-items:center;">
+                                <input type="file" accept="image/*" id="faviconFile">
+                                <span style="color:#9CA3AF;font-size:0.8rem;">yoki</span>
+                                <input type="text" id="settingFavicon" placeholder="Favicon URL" style="flex:1;">
+                            </div>
+                            <img id="faviconPreview" class="preview-img">
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="settingsSaveBtn">Saqlash</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Anime Modal -->
+    <div class="modal" id="animeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="animeModalTitle">Yangi anime</h2>
+                <button class="modal-close" onclick="closeAnimeModal()">&times;</button>
+            </div>
+            <form id="animeForm">
+                <input type="hidden" id="animeEditSlug">
+                <div class="form-group">
+                    <label>Anime nomi</label>
+                    <input type="text" id="animeName" required>
+                </div>
+                <div class="form-group">
+                    <label>Slug</label>
+                    <input type="text" id="animeSlug" required>
+                </div>
+                <div class="form-group">
+                    <label>Poster</label>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <input type="file" accept="image/*" id="posterFile">
+                        <span style="color:#9CA3AF;font-size:0.8rem;">yoki</span>
+                        <input type="text" id="animePoster" placeholder="Poster URL" style="flex:1;">
+                    </div>
+                    <img id="posterPreview" class="preview-img">
+                </div>
+                <div class="form-group">
+                    <label>Banner</label>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <input type="file" accept="image/*" id="bannerFile">
+                        <span style="color:#9CA3AF;font-size:0.8rem;">yoki</span>
+                        <input type="text" id="animeBanner" placeholder="Banner URL" style="flex:1;">
+                    </div>
+                    <img id="bannerPreview" class="preview-img">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="form-group">
+                        <label>Reyting</label>
+                        <input type="number" id="animeRating" step="0.1" min="0" max="10" placeholder="0-10">
+                    </div>
+                    <div class="form-group">
+                        <label>Yil</label>
+                        <input type="number" id="animeYear" placeholder="2024">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Janrlar (vergul bilan)</label>
+                    <input type="text" id="animeGenres" placeholder="Action, Fantasy">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="animeStatus">
+                            <option value="Airing">Airing</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Upcoming">Upcoming</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Studio</label>
+                        <input type="text" id="animeStudio" placeholder="Studio">
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="form-group">
+                        <label>Dubber</label>
+                        <input type="text" id="animeDubber" placeholder="TobiDub">
+                    </div>
+                    <div class="form-group">
+                        <label>Davomiylik</label>
+                        <input type="text" id="animeDuration" placeholder="24 min">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Tavsif</label>
+                    <textarea id="animeSynopsis"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>SEO Title</label>
+                    <input type="text" id="animeSeoTitle" placeholder="SEO title...">
+                </div>
+                <div class="form-group">
+                    <label>SEO Description</label>
+                    <textarea id="animeSeoDesc" placeholder="SEO description..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" onclick="closeAnimeModal()">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary" id="animeSaveBtn">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Episode Modal -->
+    <div class="modal" id="episodeModal">
+        <div class="modal-content" style="max-width:550px;">
+            <div class="modal-header">
+                <h2 id="episodeModalTitle">Yangi epizod</h2>
+                <button class="modal-close" onclick="closeEpisodeModal()">&times;</button>
+            </div>
+            <form id="episodeForm">
+                <input type="hidden" id="episodeEditId">
+                <div class="form-group">
+                    <label>Anime tanlash</label>
+                    <select id="episodeAnime" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Epizod raqami</label>
+                    <input type="number" id="episodeNumber" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Player nomi</label>
+                    <input type="text" id="episodePlayer" placeholder="Sibnet, Vidstream, etc.">
+                </div>
+                <div class="form-group">
+                    <label>Streaming URL</label>
+                    <input type="text" id="episodeUrl" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Sifat</label>
+                    <select id="episodeQuality">
+                        <option value="720p">720p</option>
+                        <option value="1080p">1080p</option>
+                        <option value="480p">480p</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" onclick="closeEpisodeModal()">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary" id="episodeSaveBtn">Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Genre Modal -->
+    <div class="modal" id="genreModal">
+        <div class="modal-content" style="max-width:400px;">
+            <div class="modal-header">
+                <h2>Yangi janr</h2>
+                <button class="modal-close" onclick="closeGenreModal()">&times;</button>
+            </div>
+            <form id="genresForm">
+                <div class="form-group">
+                    <label>Janr nomi</label>
+                    <input type="text" id="genreName" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" onclick="closeGenreModal()">Bekor qilish</button>
+                    <button type="submit" class="btn btn-primary" id="genreSaveBtn">Qo'shish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API = '../api';
+        let token = sessionStorage.getItem('admin_token') || '';
+        let animeList = [];
+        let episodesList = [];
+
+        // ---------- AUTH ----------
+        if (token) { showDashboard(); }
+
+        function logout() {
+            sessionStorage.removeItem('admin_token');
+            token = '';
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+        }
+
+        // ---------- API ----------
+        async function apiCall(endpoint, options = {}) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = 'Bearer ' + token;
+            const res = await fetch(API + endpoint, { ...options, headers });
+            if (res.status === 401) { logout(); throw new Error('Unauthorized'); }
+            return res.json();
+        }
+
+        async function uploadFile(file, type) {
+            const fd = new FormData();
+            fd.append('file', file);
+            fd.append('type', type);
+            const res = await fetch(API + '/upload', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token },
+                body: fd
+            });
+            return res.json();
+        }
+
+        // ---------- TOAST ----------
+        function showToast(message, type) {
+            type = type || 'success';
+            var container = document.getElementById('toastContainer');
+            var toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            var iconSvg = type === 'success'
+                ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>'
+                : '<circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line>';
+            var strokeColor = type === 'success' ? '#22c55e' : '#ef4444';
+            toast.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + strokeColor + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + iconSvg + '</svg><span>' + message + '</span>';
+            container.appendChild(toast);
+            setTimeout(function() { toast.remove(); }, 3000);
+        }
+
+        // ---------- LOGIN ----------
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('loginBtn');
+            btn.disabled = true; btn.textContent = 'Kirish...';
+            try {
+                var res = await fetch(API + '/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                var data = await res.json();
+                if (data.success) {
+                    token = data.token;
+                    sessionStorage.setItem('admin_token', token);
+                    showDashboard();
+                    showToast('Muvaffaqiyatli kirildi!');
+                } else {
+                    showToast('Login yoki parol xato!', 'error');
+                }
+            } catch (err) {
+                showToast('Server bilan ulanishda xatolik', 'error');
+            }
+            btn.disabled = false; btn.textContent = 'Kirish';
+        });
+
+        // ---------- DASHBOARD ----------
+        function showDashboard() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            loadDashboard();
+        }
+
+        async function loadDashboard() {
+            try {
+                var stats = await apiCall('/stats');
+                document.getElementById('statAnime').textContent = stats.totalAnime || 0;
+                document.getElementById('statEpisodes').textContent = stats.totalEpisodes || 0;
+                document.getElementById('statDubbers').textContent = stats.totalDubbers || 0;
+                document.getElementById('statViews').textContent = stats.totalViews || 0;
+            } catch(e) {}
+            try {
+                var anime = await apiCall('/anime');
+                animeList = Array.isArray(anime) ? anime : [];
+                renderRecentAnime();
+                renderAnimeTable();
+                updateEpisodeAnimeDropdown();
+            } catch(e) {}
+            try {
+                var eps = await apiCall('/episodes');
+                episodesList = Array.isArray(eps) ? eps : [];
+                renderEpisodesTable();
+            } catch(e) {}
+            try {
+                var cats = await apiCall('/categories');
+                if (Array.isArray(cats)) renderGenreChips(cats);
+            } catch(e) {}
+            try {
+                var settings = await apiCall('/settings');
+                if (settings) loadSettingsForm(settings);
+            } catch(e) {}
+        }
+
+        // ---------- RECENT ANIME ----------
+        function renderRecentAnime() {
+            var tbody = document.getElementById('recentAnimeTable');
+            if (!animeList.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Ma\'lumot yo\'q</td></tr>'; return; }
+            var recent = animeList.slice(-5).reverse();
+            var html = '';
+            for (var i = 0; i < recent.length; i++) {
+                html += '<tr><td>' + (i + 1) + '</td><td>' + recent[i].name + '</td><td><span class="badge ' + (recent[i].status || '').toLowerCase() + '">' + (recent[i].status || '-') + '</span></td><td>' + (recent[i].rating || '-') + '</td></tr>';
+            }
+            tbody.innerHTML = html;
+        }
+
+        // ---------- NAVIGATION ----------
+        document.querySelectorAll('.sidebar-nav a').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                var section = this.getAttribute('data-section');
+                document.querySelectorAll('.sidebar-nav a').forEach(function(l) { l.classList.remove('active'); });
+                this.classList.add('active');
+                document.querySelectorAll('.page-section').forEach(function(s) { s.classList.remove('active'); });
+                var el = document.getElementById('section-' + section);
+                if (el) el.classList.add('active');
+                document.getElementById('pageTitle').textContent = this.textContent.trim();
+                document.getElementById('sidebar').classList.remove('active');
+                document.getElementById('sidebarOverlay').classList.remove('active');
+                if (section === 'anime') {
+                    loadAnimeList();
+                } else if (section === 'episodes') {
+                    loadEpisodesList();
+                } else if (section === 'categories') {
+                    loadCategories();
+                } else if (section === 'settings') {
+                    loadSettings();
+                } else if (section === 'dashboard') {
+                    loadDashboard();
+                }
+            });
+        });
+
+        document.getElementById('hamburgerBtn').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        });
+        document.getElementById('sidebarOverlay').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.remove('active');
+            this.classList.remove('active');
+        });
+
+        // ---------- ANIME CRUD ----------
+        async function loadAnimeList() {
+            try {
+                var data = await apiCall('/anime');
+                animeList = Array.isArray(data) ? data : [];
+            } catch(e) { animeList = []; }
+            renderAnimeTable();
+        }
+
+        function renderAnimeTable() {
+            var tbody = document.getElementById('animeTableBody');
+            var search = (document.getElementById('animeSearch').value || '').toLowerCase();
+            var statusFilter = document.getElementById('animeStatusFilter').value;
+            var filtered = [];
+            for (var i = 0; i < animeList.length; i++) {
+                var a = animeList[i];
+                var matchSearch = (a.name || '').toLowerCase().indexOf(search) !== -1;
+                var matchStatus = !statusFilter || a.status === statusFilter;
+                if (matchSearch && matchStatus) filtered.push(a);
+            }
+            if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Anime topilmadi</td></tr>'; return; }
+            var html = '';
+            for (var j = 0; j < filtered.length; j++) {
+                var a = filtered[j];
+                var genres = Array.isArray(a.genres) ? a.genres.join(', ') : (a.genres || '-');
+                var statusClass = (a.status || '').toLowerCase();
+                html += '<tr><td>' + (j + 1) + '</td><td>' + a.name + '</td><td><span class="badge ' + statusClass + '">' + (a.status || '-') + '</span></td><td>' + genres + '</td><td>' + (a.rating || '-') + '</td><td><div class="action-buttons"><button class="btn btn-success" onclick="editAnime(\'' + a.slug + '\')">Edit</button><button class="btn btn-danger" onclick="deleteAnime(\'' + a.slug + '\')">Delete</button></div></td></tr>';
+            }
+            tbody.innerHTML = html;
+        }
+
+        document.getElementById('animeSearch').addEventListener('input', renderAnimeTable);
+        document.getElementById('animeStatusFilter').addEventListener('change', renderAnimeTable);
+
+        // Add anime button
+        document.getElementById('addAnimeBtn').addEventListener('click', function() {
+            document.getElementById('animeModalTitle').textContent = 'Yangi anime';
+            document.getElementById('animeForm').reset();
+            document.getElementById('animeEditSlug').value = '';
+            document.getElementById('posterPreview').style.display = 'none';
+            document.getElementById('bannerPreview').style.display = 'none';
+            document.getElementById('animeModal').classList.add('active');
+        });
+
+        function closeAnimeModal() { document.getElementById('animeModal').classList.remove('active'); }
+
+        // File previews
+        document.getElementById('posterFile').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) { var p = document.getElementById('posterPreview'); p.src = e.target.result; p.style.display = 'block'; };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        document.getElementById('bannerFile').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) { var p = document.getElementById('bannerPreview'); p.src = e.target.result; p.style.display = 'block'; };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        document.getElementById('animePoster').addEventListener('input', function() {
+            if (this.value) { var p = document.getElementById('posterPreview'); p.src = this.value; p.style.display = 'block'; }
+        });
+        document.getElementById('animeBanner').addEventListener('input', function() {
+            if (this.value) { var p = document.getElementById('bannerPreview'); p.src = this.value; p.style.display = 'block'; }
+        });
+
+        async function editAnime(slug) {
+            try {
+                var data = await apiCall('/anime/' + slug);
+                var a = data.anime || data;
+                document.getElementById('animeModalTitle').textContent = 'Animeni tahrirlash';
+                document.getElementById('animeEditSlug').value = slug;
+                document.getElementById('animeName').value = a.name || '';
+                document.getElementById('animeSlug').value = a.slug || slug;
+                document.getElementById('animePoster').value = a.poster || '';
+                document.getElementById('animeBanner').value = a.banner || '';
+                document.getElementById('animeRating').value = a.rating || '';
+                document.getElementById('animeGenres').value = Array.isArray(a.genres) ? a.genres.join(', ') : (a.genres || '');
+                document.getElementById('animeYear').value = a.year || '';
+                document.getElementById('animeStatus').value = a.status || 'Airing';
+                document.getElementById('animeStudio').value = a.studio || '';
+                document.getElementById('animeDubber').value = a.dubber || '';
+                document.getElementById('animeDuration').value = a.duration || '';
+                document.getElementById('animeSynopsis').value = a.synopsis || '';
+                document.getElementById('animeSeoTitle').value = a.seoTitle || '';
+                document.getElementById('animeSeoDesc').value = a.seoDesc || '';
+                if (a.poster) { var pp = document.getElementById('posterPreview'); pp.src = a.poster; pp.style.display = 'block'; }
+                if (a.banner) { var bp = document.getElementById('bannerPreview'); bp.src = a.banner; bp.style.display = 'block'; }
+                document.getElementById('animeModal').classList.add('active');
+            } catch(e) { showToast('Anime yuklanmadi', 'error'); }
+        }
+
+        async function deleteAnime(slug) {
+            if (!confirm('Animeni o\'chirishni xohlaysizmi?')) return;
+            try {
+                await apiCall('/anime/' + slug, { method: 'DELETE' });
+                showToast('Anime o\'chirildi');
+                loadAnimeList();
+            } catch(e) { showToast('O\'chirishda xatolik', 'error'); }
+        }
+
+        document.getElementById('animeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('animeSaveBtn');
+            btn.disabled = true; btn.textContent = 'Saqlanmoqda...';
+            var editSlug = document.getElementById('animeEditSlug').value;
+            try {
+                var posterUrl = document.getElementById('animePoster').value;
+                var bannerUrl = document.getElementById('animeBanner').value;
+                var posterFile = document.getElementById('posterFile').files[0];
+                var bannerFile = document.getElementById('bannerFile').files[0];
+                if (posterFile) { var pu = await uploadFile(posterFile, 'posters'); if (pu.success) posterUrl = pu.url; }
+                if (bannerFile) { var bu = await uploadFile(bannerFile, 'banners'); if (bu.success) bannerUrl = bu.url; }
+                var data = {
+                    name: document.getElementById('animeName').value,
+                    slug: document.getElementById('animeSlug').value,
+                    poster: posterUrl,
+                    banner: bannerUrl,
+                    rating: parseFloat(document.getElementById('animeRating').value) || null,
+                    genres: document.getElementById('animeGenres').value.split(',').map(function(g) { return g.trim(); }).filter(function(g) { return g; }),
+                    year: parseInt(document.getElementById('animeYear').value) || null,
+                    status: document.getElementById('animeStatus').value,
+                    studio: document.getElementById('animeStudio').value,
+                    dubber: document.getElementById('animeDubber').value,
+                    duration: document.getElementById('animeDuration').value,
+                    synopsis: document.getElementById('animeSynopsis').value,
+                    seoTitle: document.getElementById('animeSeoTitle').value,
+                    seoDesc: document.getElementById('animeSeoDesc').value
+                };
+                if (editSlug) {
+                    await apiCall('/anime/' + editSlug, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Anime yangilandi');
+                } else {
+                    await apiCall('/anime', { method: 'POST', body: JSON.stringify(data) });
+                    showToast("Anime qo'shildi");
+                }
+                closeAnimeModal();
+                loadAnimeList();
+            } catch(e) { showToast('Xatolik yuz berdi', 'error'); }
+            btn.disabled = false; btn.textContent = 'Saqlash';
+        });
+
+        // ---------- EPISODES CRUD ----------
+        function updateEpisodeAnimeDropdown() {
+            var select = document.getElementById('episodeAnime');
+            var filterSelect = document.getElementById('episodeAnimeFilter');
+            var optHtml = '';
+            for (var i = 0; i < animeList.length; i++) {
+                optHtml += '<option value="' + animeList[i].id + '">' + animeList[i].name + '</option>';
+            }
+            select.innerHTML = optHtml;
+            filterSelect.innerHTML = '<option value="">Barcha animelar</option>' + optHtml;
+        }
+
+        async function loadEpisodesList() {
+            try {
+                var filterVal = document.getElementById('episodeAnimeFilter').value;
+                var url = '/episodes';
+                if (filterVal) url += '?animeId=' + filterVal;
+                var data = await apiCall(url);
+                episodesList = Array.isArray(data) ? data : [];
+            } catch(e) { episodesList = []; }
+            renderEpisodesTable();
+        }
+
+        function renderEpisodesTable() {
+            var tbody = document.getElementById('episodesTableBody');
+            if (!episodesList.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Epizodlar yo\'q</td></tr>'; return; }
+            var html = '';
+            for (var j = 0; j < episodesList.length; j++) {
+                var ep = episodesList[j];
+                var url = ep.url || '';
+                var shortUrl = url.length > 30 ? url.substring(0, 30) + '...' : url;
+                html += '<tr><td>' + (j + 1) + '</td><td>' + (ep.anime_name || ep.anime || '-') + '</td><td>Epizod ' + (ep.number || ep.episode_number || '') + '</td><td>' + (ep.player || '-') + '</td><td><a href="' + url + '" target="_blank" style="color:#3B82F6;">' + shortUrl + '</a></td><td><div class="action-buttons"><button class="btn btn-success" onclick="editEpisode(' + ep.id + ')">Edit</button><button class="btn btn-danger" onclick="deleteEpisode(' + ep.id + ')">Delete</button></div></td></tr>';
+            }
+            tbody.innerHTML = html;
+        }
+
+        document.getElementById('episodeAnimeFilter').addEventListener('change', loadEpisodesList);
+
+        document.getElementById('addEpisodeBtn').addEventListener('click', function() {
+            document.getElementById('episodeModalTitle').textContent = 'Yangi epizod';
+            document.getElementById('episodeForm').reset();
+            document.getElementById('episodeEditId').value = '';
+            document.getElementById('episodeModal').classList.add('active');
+        });
+
+        function closeEpisodeModal() { document.getElementById('episodeModal').classList.remove('active'); }
+
+        async function editEpisode(id) {
+            try {
+                var ep = null;
+                for (var i = 0; i < episodesList.length; i++) { if (episodesList[i].id == id) { ep = episodesList[i]; break; } }
+                if (!ep) { showToast('Epizod topilmadi', 'error'); return; }
+                document.getElementById('episodeModalTitle').textContent = 'Epizodni tahrirlash';
+                document.getElementById('episodeEditId').value = id;
+                document.getElementById('episodeAnime').value = ep.anime_id || ep.animeId || '';
+                document.getElementById('episodeNumber').value = ep.number || ep.episode_number || '';
+                document.getElementById('episodePlayer').value = ep.player || '';
+                document.getElementById('episodeUrl').value = ep.url || '';
+                document.getElementById('episodeQuality').value = ep.quality || '720p';
+                document.getElementById('episodeModal').classList.add('active');
+            } catch(e) { showToast('Xatolik', 'error'); }
+        }
+
+        async function deleteEpisode(id) {
+            if (!confirm('Epizodni o\'chirishni xohlaysizmi?')) return;
+            try {
+                await apiCall('/episodes/' + id, { method: 'DELETE' });
+                showToast("Epizod o'chirildi");
+                loadEpisodesList();
+            } catch(e) { showToast('O\'chirishda xatolik', 'error'); }
+        }
+
+        document.getElementById('episodeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('episodeSaveBtn');
+            btn.disabled = true; btn.textContent = 'Saqlanmoqda...';
+            var editId = document.getElementById('episodeEditId').value;
+            try {
+                var data = {
+                    anime_id: parseInt(document.getElementById('episodeAnime').value),
+                    number: parseInt(document.getElementById('episodeNumber').value),
+                    player: document.getElementById('episodePlayer').value,
+                    url: document.getElementById('episodeUrl').value,
+                    quality: document.getElementById('episodeQuality').value
+                };
+                if (editId) {
+                    await apiCall('/episodes/' + editId, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Epizod yangilandi');
+                } else {
+                    await apiCall('/episodes', { method: 'POST', body: JSON.stringify(data) });
+                    showToast("Epizod qo'shildi");
+                }
+                closeEpisodeModal();
+                loadEpisodesList();
+            } catch(e) { showToast('Xatolik yuz berdi', 'error'); }
+            btn.disabled = false; btn.textContent = 'Saqlash';
+        });
+
+        // ---------- CATEGORIES ----------
+        async function loadCategories() {
+            try {
+                var data = await apiCall('/categories');
+                if (Array.isArray(data)) renderGenreChips(data);
+            } catch(e) {}
+        }
+
+        function renderGenreChips(categories) {
+            var container = document.getElementById('genreChips');
+            if (!categories || !categories.length) { container.innerHTML = '<div class="empty-state">Janrlar yo\'q</div>'; return; }
+            var html = '';
+            for (var i = 0; i < categories.length; i++) {
+                var name = typeof categories[i] === 'object' ? (categories[i].name || categories[i].id || '') : categories[i];
+                html += '<div class="genre-chip"><span>' + name + '</span><button onclick="deleteCategory(\'' + name.replace(/'/g, "\\'") + '\')">&times;</button></div>';
+            }
+            container.innerHTML = html;
+        }
+
+        async function deleteCategory(name) {
+            if (!confirm('"' + name + '" janrini o\'chirishni xohlaysizmi?')) return;
+            try {
+                await apiCall('/categories/' + encodeURIComponent(name), { method: 'DELETE' });
+                showToast("Janr o'chirildi");
+                loadCategories();
+            } catch(e) { showToast('O\'chirishda xatolik', 'error'); }
+        }
+
+        document.getElementById('addGenreBtn').addEventListener('click', function() {
+            document.getElementById('genresForm').reset();
+            document.getElementById('genreModal').classList.add('active');
+        });
+
+        function closeGenreModal() { document.getElementById('genreModal').classList.remove('active'); }
+
+        document.getElementById('genresForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('genreSaveBtn');
+            btn.disabled = true; btn.textContent = 'Qo\'shilmoqda...';
+            try {
+                var name = document.getElementById('genreName').value.trim();
+                if (!name) { showToast('Janr nomini kiriting', 'error'); btn.disabled = false; btn.textContent = "Qo'shish"; return; }
+                await apiCall('/categories', { method: 'POST', body: JSON.stringify({ name: name }) });
+                showToast("Janr qo'shildi");
+                closeGenreModal();
+                loadCategories();
+            } catch(e) { showToast('Xatolik yuz berdi', 'error'); }
+            btn.disabled = false; btn.textContent = "Qo'shish";
+        });
+
+        // ---------- SETTINGS ----------
+        function loadSettingsForm(settings) {
+            document.getElementById('settingSiteName').value = settings.siteName || '';
+            document.getElementById('settingLogo').value = settings.logo || '';
+            document.getElementById('settingTelegram').value = settings.telegram || '';
+            document.getElementById('settingFooter').value = settings.footer || '';
+            document.getElementById('settingSeoTitle').value = settings.seoTitle || '';
+            document.getElementById('settingSeoDesc').value = settings.seoDesc || '';
+            document.getElementById('settingFavicon').value = settings.favicon || '';
+            if (settings.logo) { var lp = document.getElementById('logoPreview'); lp.src = settings.logo; lp.style.display = 'block'; }
+            if (settings.favicon) { var fp = document.getElementById('faviconPreview'); fp.src = settings.favicon; fp.style.display = 'block'; }
+        }
+
+        async function loadSettings() {
+            try {
+                var data = await apiCall('/settings');
+                if (data) loadSettingsForm(data);
+            } catch(e) {}
+        }
+
+        document.getElementById('logoFile').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) { var p = document.getElementById('logoPreview'); p.src = e.target.result; p.style.display = 'block'; };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        document.getElementById('faviconFile').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) { var p = document.getElementById('faviconPreview'); p.src = e.target.result; p.style.display = 'block'; };
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        document.getElementById('settingLogo').addEventListener('input', function() {
+            if (this.value) { var p = document.getElementById('logoPreview'); p.src = this.value; p.style.display = 'block'; }
+        });
+        document.getElementById('settingFavicon').addEventListener('input', function() {
+            if (this.value) { var p = document.getElementById('faviconPreview'); p.src = this.value; p.style.display = 'block'; }
+        });
+
+        document.getElementById('settingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var btn = document.getElementById('settingsSaveBtn');
+            btn.disabled = true; btn.textContent = 'Saqlanmoqda...';
+            try {
+                var logoUrl = document.getElementById('settingLogo').value;
+                var faviconUrl = document.getElementById('settingFavicon').value;
+                var logoFile = document.getElementById('logoFile').files[0];
+                var faviconFile = document.getElementById('faviconFile').files[0];
+                if (logoFile) { var lu = await uploadFile(logoFile, 'banners'); if (lu.success) logoUrl = lu.url; }
+                if (faviconFile) { var fu = await uploadFile(faviconFile, 'banners'); if (fu.success) faviconUrl = fu.url; }
+                var data = {
+                    siteName: document.getElementById('settingSiteName').value,
+                    logo: logoUrl,
+                    telegram: document.getElementById('settingTelegram').value,
+                    footer: document.getElementById('settingFooter').value,
+                    seoTitle: document.getElementById('settingSeoTitle').value,
+                    seoDesc: document.getElementById('settingSeoDesc').value,
+                    favicon: faviconUrl
+                };
+                await apiCall('/settings', { method: 'PUT', body: JSON.stringify(data) });
+                showToast('Sozlamalar saqlandi');
+            } catch(e) { showToast('Xatolik yuz berdi', 'error'); }
+            btn.disabled = false; btn.textContent = 'Saqlash';
+        });
+
+        // ---------- LOGOUT ----------
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+    </script>
+</body>
+</html>
+

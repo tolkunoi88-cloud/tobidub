@@ -1,0 +1,273 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TobiDub - O'zbek tilidagi anime dubbing platformasi. Eng yangi anime seriallarini o'zbek tilida tomosha qiling.">
+  <meta name="keywords" content="anime, o'zbek, dubbing, tobi dub, anime o'zbekcha, serial">
+  <meta name="robots" content="index, follow">
+  <title>TobiDub - O'zbek Anime Dubbing</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="loader"></div>
+  <span style="color:var(--text-gray);font-size:0.85rem">Yuklanmoqda...</span>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="navbar-logo"><span>Tobi</span>Dub</a>
+    <div class="navbar-links" id="navLinks">
+      <a href="index.html" class="active">Home</a>
+      <a href="#anime-section">Anime</a>
+      <a href="#genres-section">Janrlar</a>
+      <a href="#latest-section">Yangilar</a>
+      <div class="navbar-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Anime qidirish..." autocomplete="off">
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-bg"><img id="heroBg" src="" alt=""></div>
+  <div class="container hero-content">
+    <div class="hero-poster" id="heroPoster"><img src="" alt=""></div>
+    <div class="hero-info">
+      <span class="hero-badge" id="heroBadge">Yangi Qism</span>
+      <h1 id="heroTitle">TobiDub</h1>
+      <p id="heroDesc">O'zbek tilidagi anime dubbing platformasi</p>
+      <div class="hero-meta">
+        <span id="heroRating"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> --</span>
+        <span id="heroGenre"></span>
+        <span id="heroYear"></span>
+      </div>
+      <a href="#" class="hero-btn" id="heroBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Ko'rishni Boshlash
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Latest Episodes -->
+<section class="section" id="latest-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Oxirgi Qismlar</h2>
+    </div>
+    <div class="cards-grid" id="latestEpisodes">
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Anime -->
+<section class="section" id="anime-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Mashhur Anime</h2>
+    </div>
+    <div class="cards-grid" id="popularAnime">
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+      <div class="skeleton skeleton-poster"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Genres -->
+<section class="section" id="genres-section">
+  <div class="container">
+    <div class="section-header"><h2 class="section-title">Janrlar</h2></div>
+    <div class="genres-grid" id="genresGrid"></div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <a href="index.html" class="footer-logo"><span>Tobi</span>Dub</a>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="#anime-section">Anime</a>
+        <a href="#genres-section">Janrlar</a>
+        <a href="https://t.me/tobidub" target="_blank">Telegram</a>
+      </div>
+    </div>
+    <p class="footer-copy" id="footerCopy">&copy; 2024 TobiDub. Barcha huquqlar himoyalangan.</p>
+  </div>
+</footer>
+
+<script>
+const API = 'api';
+let allAnime = [];
+let allEpisodes = [];
+
+async function apiGet(endpoint) {
+  try {
+    const res = await fetch(API + '/' + endpoint);
+    return await res.json();
+  } catch(e) { console.error('API error:', e); return {success:false, data:[]}; }
+}
+
+function placeholder(w, h, text, color) {
+  return 'https://placehold.co/' + w + 'x' + h + '/1B1D26/' + (color||'3B82F6') + '?text=' + encodeURIComponent(text) + '&font=inter';
+}
+
+function renderHero(anime) {
+  if (!anime) return;
+  document.getElementById('heroBg').src = anime.banner || placeholder(1920,600,anime.name);
+  document.getElementById('heroBg').alt = anime.name;
+  document.getElementById('heroPoster').querySelector('img').src = anime.poster || placeholder(400,560,anime.name);
+  document.getElementById('heroTitle').textContent = anime.name;
+  document.getElementById('heroDesc').textContent = anime.synopsis || '';
+  document.getElementById('heroRating').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> ' + (anime.rating||'--');
+  document.getElementById('heroGenre').textContent = (anime.genres||[]).join(', ');
+  document.getElementById('heroYear').textContent = anime.year || '';
+  document.getElementById('heroBtn').href = 'anime/' + anime.slug + '/index.html';
+}
+
+function renderLatestEpisodes() {
+  const c = document.getElementById('latestEpisodes');
+  const items = [];
+  allAnime.forEach(a => {
+    if (a.episodeList && a.episodeList.length > 0) {
+      const last = a.episodeList[a.episodeList.length - 1];
+      items.push({anime:a, episode:last});
+    }
+  });
+  if (items.length === 0) { c.innerHTML = '<p style="color:var(--text-gray);grid-column:1/-1;text-align:center;padding:40px 0">Hali anime qo\'shilmagan</p>'; return; }
+  items.sort((a,b) => b.episode.number - a.episode.number);
+  c.innerHTML = items.slice(0,8).map((item,i) => `
+    <a href="anime/${item.anime.slug}/index.html" class="episode-card animate-up" style="animation-delay:${i*0.08}s">
+      <div class="episode-card-poster">
+        <img src="${item.anime.poster || placeholder(400,560,item.anime.name)}" alt="${item.anime.name}" loading="lazy">
+        <span class="ep-badge">EP ${item.episode.number}</span>
+        <div class="play-overlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+      </div>
+      <div class="episode-card-info">
+        <h3>${item.anime.name}</h3>
+        <p>${item.episode.title || item.episode.number+'-qism'}</p>
+      </div>
+    </a>
+  `).join('');
+}
+
+function renderPopularAnime() {
+  const c = document.getElementById('popularAnime');
+  const sorted = [...allAnime].sort((a,b) => (b.rating||0) - (a.rating||0));
+  if (sorted.length === 0) { c.innerHTML = '<p style="color:var(--text-gray);grid-column:1/-1;text-align:center;padding:40px 0">Hali anime qo\'shilmagan</p>'; return; }
+  c.innerHTML = sorted.map((a,i) => `
+    <a href="anime/${a.slug}/index.html" class="anime-card animate-up" style="animation-delay:${i*0.08}s">
+      <div class="anime-card-poster">
+        <img src="${a.poster || placeholder(400,560,a.name)}" alt="${a.name}" loading="lazy">
+        <span class="rating">★ ${a.rating||'--'}</span>
+      </div>
+      <div class="anime-card-info">
+        <h3>${a.name}</h3>
+        <p>${(a.genres||[])[0]||''} · ${a.year||''}</p>
+      </div>
+    </a>
+  `).join('');
+}
+
+function renderGenres(cats) {
+  const c = document.getElementById('genresGrid');
+  if (!cats || cats.length === 0) { c.innerHTML = '<p style="color:var(--text-gray)">Hali janrlar qo\'shilmagan</p>'; return; }
+  c.innerHTML = cats.map(g => `<a href="#${g.toLowerCase().replace(/\s+/g,'-')}" class="genre-chip">${g}</a>`).join('');
+}
+
+function initSearch() {
+  const input = document.getElementById('searchInput');
+  const results = document.getElementById('searchResults');
+  let timeout;
+  input.addEventListener('input', () => {
+    clearTimeout(timeout);
+    const q = input.value.trim();
+    if (q.length < 2) { results.classList.remove('active'); return; }
+    timeout = setTimeout(async () => {
+      const res = await apiGet('search?q=' + encodeURIComponent(q));
+      if (!res.success || !res.data || res.data.length === 0) { results.classList.remove('active'); return; }
+      results.innerHTML = res.data.map(a => `
+        <a href="anime/${a.slug}/index.html" class="search-item">
+          <img src="${a.poster || placeholder(60,80,a.name)}" alt="${a.name}">
+          <div class="search-item-info"><h4>${a.name}</h4><p>${(a.genres||[]).join(', ')}</p></div>
+        </a>
+      `).join('');
+      results.classList.add('active');
+    }, 300);
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.navbar-search')) results.classList.remove('active'); });
+}
+
+function initNavbar() {
+  const navbar = document.getElementById('navbar');
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.getElementById('navLinks');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 50));
+  menuBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+}
+
+async function init() {
+  initNavbar();
+  initSearch();
+
+  // Load anime
+  const animeRes = await apiGet('anime');
+  if (animeRes.success) {
+    allAnime = animeRes.data || [];
+    // Load episodes for each anime (for latest section)
+    for (let i = 0; i < allAnime.length; i++) {
+      const epRes = await apiGet('anime/' + allAnime[i].slug);
+      if (epRes.success && epRes.data) {
+        allAnime[i].episodeList = epRes.data.episodeList || [];
+      }
+    }
+    // Hero: pick highest rated
+    const featured = [...allAnime].sort((a,b) => (b.rating||0) - (a.rating||0))[0];
+    renderHero(featured);
+    renderLatestEpisodes();
+    renderPopularAnime();
+  }
+
+  // Load categories
+  const catRes = await apiGet('categories');
+  if (catRes.success) renderGenres(catRes.data);
+
+  // Load settings
+  const settRes = await apiGet('settings');
+  if (settRes.success && settRes.data) {
+    if (settRes.data.footerText) document.getElementById('footerCopy').textContent = settRes.data.footerText;
+    if (settRes.data.siteName) document.title = settRes.data.siteName + ' - O\'zbek Anime Dubbing';
+  }
+
+  // Hide loading
+  setTimeout(() => document.getElementById('loadingScreen').classList.add('hidden'), 500);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
