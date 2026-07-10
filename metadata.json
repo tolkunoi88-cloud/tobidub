@@ -1,0 +1,8 @@
+{
+  "name": "TobiDub",
+  "description": "O'zbek tilidagi eng yangi va mashhur anime seriallar dublyaj platformasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

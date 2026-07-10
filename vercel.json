@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/anime/:slug/index.html", "destination": "/anime/index.html" },
+    { "source": "/anime/:slug/", "destination": "/anime/index.html" },
+    { "source": "/anime/:slug", "destination": "/anime/index.html" }
+  ],
+  "cleanUrls": true
+}

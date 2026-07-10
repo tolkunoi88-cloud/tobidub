@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
@@ -238,11 +238,13 @@ async function init() {
   const animeRes = await apiGet('anime');
   if (animeRes.success) {
     allAnime = animeRes.data || [];
-    // Load episodes for each anime (for latest section)
+    // Load episodes for each anime (for latest section) if not already loaded
     for (let i = 0; i < allAnime.length; i++) {
-      const epRes = await apiGet('anime/' + allAnime[i].slug);
-      if (epRes.success && epRes.data) {
-        allAnime[i].episodeList = epRes.data.episodeList || [];
+      if (!allAnime[i].episodeList || allAnime[i].episodeList.length === 0) {
+        const epRes = await apiGet('anime/' + allAnime[i].slug);
+        if (epRes.success && epRes.data) {
+          allAnime[i].episodeList = epRes.data.episodeList || [];
+        }
       }
     }
     // Hero: pick highest rated

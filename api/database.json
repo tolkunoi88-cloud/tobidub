@@ -1,0 +1,112 @@
+{
+  "anime": [
+    {
+      "id": 1,
+      "slug": "naruto",
+      "name": "Naruto (1-mavsum)",
+      "poster": "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80",
+      "banner": "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1600&auto=format&fit=crop&q=80",
+      "rating": 9.2,
+      "genres": [
+        "Jangovar",
+        "Sarguzasht",
+        "Fantastika"
+      ],
+      "year": 2002,
+      "status": "Completed",
+      "studio": "Studio Pierrot",
+      "dubber": "TobiDub",
+      "duration": "24 qism",
+      "synopsis": "Naruto Uzumaki - qishloqning eng sho'x va tinib-tinmas bolasi. Uning orzusi - o'z qishlog'ining eng kuchli jangchisi, ya'ni Xokage bo'lish. Ammo uning ichida qishloqni vayron qilgan To'qqiz dumsiz tulki muhrlanganligi sababli, hamma undan o'zini olib qochadi. Naruto bu qiyinchiliklarni yengib o'tib, do'stlar orttiradi va o'z orzusiga erishish yo'lida tinimsiz harakat qiladi.",
+      "seoTitle": "Naruto O'zbek Tilida Dublyaj - TobiDub",
+      "seoDescription": "Naruto 1-mavsumini o'zbek tilida to'liq sifatli formatda va professional dublyajda faqat TobiDub platformasida tomosha qiling."
+    },
+    {
+      "id": 2,
+      "slug": "demon-slayer",
+      "name": "Demon Slayer: Kimetsu no Yaiba",
+      "poster": "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&auto=format&fit=crop&q=80",
+      "banner": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1600&auto=format&fit=crop&q=80",
+      "rating": 9.4,
+      "genres": [
+        "Jangovar",
+        "Fantastika",
+        "Super Kuch"
+      ],
+      "year": 2019,
+      "status": "Airing",
+      "studio": "ufotable",
+      "dubber": "TobiDub Team",
+      "duration": "24 min",
+      "synopsis": "Tanjirou Kamado - oilasini boqish uchun tog'dan ko'mir tashib sotadigan halol va mehnatkash bola. Bir kuni u shahardan qaytayotganda qorong'i tushib qoladi va tog'da tunab qoladi. Ertasi kuni uyiga qaytib, u dahshatli manzaraga duch keladi: butun oilasi demonlar (yovuz ruhlar) tomonidan o'ldirilgan, faqatgina singlisi Nezuko tirik qolgan, lekin u ham demonga aylangan. Tanjirou singlisini yana insonga aylantirish va oilasining qasosini olish uchun Demon Slayer (Demonlarni ovlovchi) bo'lishga qaror qiladi.",
+      "seoTitle": "Demon Slayer O'zbek Tilida - TobiDub",
+      "seoDescription": "Demon Slayer anime serialini toza ovozli o'zbek dublyajida eng tezkor formatda tomosha qiling."
+    }
+  ],
+  "episodes": [
+    {
+      "id": 1,
+      "animeId": 1,
+      "number": 1,
+      "title": "Uzumaki Naruto yetib keldi!",
+      "url": "https://www.youtube.com/embed/Zvk_HOnGNoU",
+      "player": "YouTube Player",
+      "quality": "1080p"
+    },
+    {
+      "id": 2,
+      "animeId": 1,
+      "number": 2,
+      "title": "Konoxa qishlog'ining sirlari",
+      "url": "https://www.youtube.com/embed/Zvk_HOnGNoU",
+      "player": "YouTube Player",
+      "quality": "1080p"
+    },
+    {
+      "id": 3,
+      "animeId": 1,
+      "number": 3,
+      "title": "Saske va Sakura bilan uchrashuv",
+      "url": "https://www.youtube.com/embed/Zvk_HOnGNoU",
+      "player": "YouTube Player",
+      "quality": "1080p"
+    },
+    {
+      "id": 4,
+      "animeId": 2,
+      "number": 1,
+      "title": "Birinchi qadam: Shafqatsizlik",
+      "url": "https://www.youtube.com/embed/Zvk_HOnGNoU",
+      "player": "YouTube Player",
+      "quality": "1080p"
+    },
+    {
+      "id": 5,
+      "animeId": 2,
+      "number": 2,
+      "title": "Urokodaki Sakonji bilan mashg'ulotlar",
+      "url": "https://www.youtube.com/embed/Zvk_HOnGNoU",
+      "player": "YouTube Player",
+      "quality": "1080p"
+    }
+  ],
+  "categories": [
+    "Dramatik",
+    "Fantastika",
+    "Jangovar",
+    "Komediya",
+    "Mavsumiy",
+    "Sarguzasht",
+    "Super Kuch",
+    "Tarixiy"
+  ],
+  "settings": {
+    "siteName": "TobiDub",
+    "logo": "",
+    "telegram": "https://t.me/tobidub",
+    "footerText": "© 2024 TobiDub. Barcha huquqlar himoyalangan.",
+    "seoTitle": "TobiDub - O'zbek Anime Dubbing",
+    "seoDescription": "TobiDub - O'zbek tilidagi anime dubbing platformasi. Eng yangi anime seriallarini o'zbek tilida tomosha qiling.",
+    "favicon": ""
+  }
+}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Anime - TobiDub</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
-  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="/styles.css">
   <style>
     .anime-page{padding-top:64px}
     .anime-banner{position:relative;height:400px;overflow:hidden}
@@ -52,12 +52,12 @@
 
 <nav class="navbar" id="navbar">
   <div class="container navbar-inner">
-    <a href="../../index.html" class="navbar-logo"><span>Tobi</span>Dub</a>
+    <a href="/index.html" class="navbar-logo"><span>Tobi</span>Dub</a>
     <div class="navbar-links" id="navLinks">
-      <a href="../../index.html">Home</a>
-      <a href="../../index.html#anime-section">Anime</a>
-      <a href="../../index.html#genres-section">Janrlar</a>
-      <a href="../../index.html#latest-section">Yangilar</a>
+      <a href="/index.html">Home</a>
+      <a href="/index.html#anime-section">Anime</a>
+      <a href="/index.html#genres-section">Janrlar</a>
+      <a href="/index.html#latest-section">Yangilar</a>
       <div class="navbar-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         <input type="text" id="searchInput" placeholder="Qidirish..." autocomplete="off">
@@ -122,9 +122,9 @@
 <footer class="footer">
   <div class="container">
     <div class="footer-inner">
-      <a href="../../index.html" class="footer-logo"><span>Tobi</span>Dub</a>
+      <a href="/index.html" class="footer-logo"><span>Tobi</span>Dub</a>
       <div class="footer-links">
-        <a href="../../index.html">Home</a>
+        <a href="/index.html">Home</a>
         <a href="https://t.me/tobidub" target="_blank">Telegram</a>
       </div>
     </div>
@@ -133,17 +133,16 @@
 </footer>
 
 <script>
-const API = '../../api';
+const API = '/api';
 let animeData = null;
 let episodes = [];
 let allAnime = [];
 
 function getSlug() {
-  var parts = window.location.pathname.split('/');
-  for (var i = parts.length - 2; i >= 0; i--) {
-    if (parts[i] && parts[i] !== 'index.html') return parts[i];
-  }
-  return '';
+  var path = window.location.pathname;
+  path = path.replace(/\/index\.html$/, '').replace(/\/$/, '');
+  var parts = path.split('/');
+  return parts[parts.length - 1] || '';
 }
 
 function placeholder(w,h,t,c) {
@@ -205,7 +204,7 @@ function renderRecommended(current) {
   var others = allAnime.filter(function(a){ return a.slug !== current; }).slice(0,6);
   if (others.length === 0) { c.innerHTML = ''; return; }
   c.innerHTML = others.map(function(a,i) {
-    return '<a href="../'+a.slug+'/index.html" class="anime-card animate-up" style="animation-delay:'+i*0.08+'s"><div class="anime-card-poster"><img src="'+(a.poster||placeholder(400,560,a.name))+'" alt="'+a.name+'" loading="lazy"><span class="rating">★ '+(a.rating||'--')+'</span></div><div class="anime-card-info"><h3>'+a.name+'</h3><p>'+(a.genres||[])[0]+'</p></div></a>';
+    return '<a href="/anime/'+a.slug+'/index.html" class="anime-card animate-up" style="animation-delay:'+i*0.08+'s"><div class="anime-card-poster"><img src="'+(a.poster||placeholder(400,560,a.name))+'" alt="'+a.name+'" loading="lazy"><span class="rating">★ '+(a.rating||'--')+'</span></div><div class="anime-card-info"><h3>'+a.name+'</h3><p>'+(a.genres||[])[0]+'</p></div></a>';
   }).join('');
 }
 
@@ -221,7 +220,7 @@ function initSearch() {
       var res = await apiGet('search?q='+encodeURIComponent(q));
       if (!res.success || !res.data || res.data.length === 0) { results.classList.remove('active'); return; }
       results.innerHTML = res.data.map(function(a){
-        return '<a href="../'+a.slug+'/index.html" class="search-item"><img src="'+(a.poster||placeholder(60,80,a.name))+'" alt="'+a.name+'"><div class="search-item-info"><h4>'+a.name+'</h4><p>'+(a.genres||[]).join(', ')+'</p></div></a>';
+        return '<a href="/anime/'+a.slug+'/index.html" class="search-item"><img src="'+(a.poster||placeholder(60,80,a.name))+'" alt="'+a.name+'"><div class="search-item-info"><h4>'+a.name+'</h4><p>'+(a.genres||[]).join(', ')+'</p></div></a>';
       }).join('');
       results.classList.add('active');
     }, 300);
@@ -239,14 +238,14 @@ function initNavbar() {
 
 async function init() {
   var slug = getSlug();
-  if (!slug) { document.body.innerHTML = '<div style="text-align:center;padding:100px;color:white"><h1>Anime topilmadi</h1><a href="../../index.html" style="color:#3B82F6">Bosh sahifa</a></div>'; return; }
+  if (!slug) { document.body.innerHTML = '<div style="text-align:center;padding:100px;color:white"><h1>Anime topilmadi</h1><a href="/index.html" style="color:#3B82F6">Bosh sahifa</a></div>'; return; }
 
   initNavbar();
   initSearch();
 
   var res = await apiGet('anime/' + slug);
   if (!res.success || !res.data) {
-    document.body.innerHTML = '<div style="text-align:center;padding:100px;color:white"><h1>Anime topilmadi</h1><a href="../../index.html" style="color:#3B82F6">Bosh sahifa</a></div>';
+    document.body.innerHTML = '<div style="text-align:center;padding:100px;color:white"><h1>Anime topilmadi</h1><a href="/index.html" style="color:#3B82F6">Bosh sahifa</a></div>';
     return;
   }
 
