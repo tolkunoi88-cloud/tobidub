@@ -56,8 +56,11 @@ function verifyToken(req, res, next) {
   });
 }
 
+// Create Express Router to support both with and without '/api' prefix
+const apiRouter = express.Router();
+
 // ----- AUTH -----
-app.post('/api/auth/login', (req, res) => {
+apiRouter.post('/auth/login', (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ success: false, error: 'Email va parol kiritilishi shart' });
@@ -89,7 +92,7 @@ app.post('/api/auth/login', (req, res) => {
 });
 
 // ----- ANIME -----
-app.get('/api/anime', (req, res) => {
+apiRouter.get('/anime', (req, res) => {
   const db = readDB();
   let list = [...(db.anime || [])];
 
@@ -119,7 +122,7 @@ app.get('/api/anime', (req, res) => {
   res.json({ success: true, data: list, total: list.length });
 });
 
-app.get('/api/anime/:idOrSlug', (req, res) => {
+apiRouter.get('/anime/:idOrSlug', (req, res) => {
   const db = readDB();
   const param = req.params.idOrSlug;
   const anime = (db.anime || []).find(a => a.slug === param || String(a.id) === param);
@@ -132,7 +135,7 @@ app.get('/api/anime/:idOrSlug', (req, res) => {
   res.json({ success: true, data: animeWithEps });
 });
 
-app.post('/api/anime', verifyToken, (req, res) => {
+apiRouter.post('/anime', verifyToken, (req, res) => {
   const db = readDB();
   const input = req.body;
   if (!input || !input.name) {
@@ -162,7 +165,7 @@ app.post('/api/anime', verifyToken, (req, res) => {
   res.status(201).json({ success: true, data: newAnime, message: 'Anime qo\'shildi' });
 });
 
-app.put('/api/anime/:idOrSlug', verifyToken, (req, res) => {
+apiRouter.put('/anime/:idOrSlug', verifyToken, (req, res) => {
   const db = readDB();
   const param = req.params.idOrSlug;
   const idx = (db.anime || []).findIndex(a => a.slug === param || String(a.id) === param);
@@ -174,7 +177,7 @@ app.put('/api/anime/:idOrSlug', verifyToken, (req, res) => {
   res.json({ success: true, message: 'Anime yangilandi' });
 });
 
-app.delete('/api/anime/:idOrSlug', verifyToken, (req, res) => {
+apiRouter.delete('/anime/:idOrSlug', verifyToken, (req, res) => {
   const db = readDB();
   const param = req.params.idOrSlug;
   const idx = (db.anime || []).findIndex(a => a.slug === param || String(a.id) === param);
@@ -189,7 +192,7 @@ app.delete('/api/anime/:idOrSlug', verifyToken, (req, res) => {
 });
 
 // ----- EPISODES -----
-app.get('/api/episodes', (req, res) => {
+apiRouter.get('/episodes', (req, res) => {
   const db = readDB();
   let list = [...(db.episodes || [])];
   const { animeId } = req.query;
@@ -200,7 +203,7 @@ app.get('/api/episodes', (req, res) => {
   res.json({ success: true, data: list, total: list.length });
 });
 
-app.get('/api/episodes/:id', (req, res) => {
+apiRouter.get('/episodes/:id', (req, res) => {
   const db = readDB();
   const ep = (db.episodes || []).find(e => String(e.id) === req.params.id);
   if (!ep) {
@@ -209,7 +212,7 @@ app.get('/api/episodes/:id', (req, res) => {
   res.json({ success: true, data: ep });
 });
 
-app.post('/api/episodes', verifyToken, (req, res) => {
+apiRouter.post('/episodes', verifyToken, (req, res) => {
   const db = readDB();
   const input = req.body;
   if (!input || !input.animeId || !input.number) {
@@ -231,7 +234,7 @@ app.post('/api/episodes', verifyToken, (req, res) => {
   res.status(201).json({ success: true, data: ep, message: 'Epizod qo\'shildi' });
 });
 
-app.put('/api/episodes/:id', verifyToken, (req, res) => {
+apiRouter.put('/episodes/:id', verifyToken, (req, res) => {
   const db = readDB();
   const idx = (db.episodes || []).findIndex(e => String(e.id) === req.params.id);
   if (idx === -1) {
@@ -242,7 +245,7 @@ app.put('/api/episodes/:id', verifyToken, (req, res) => {
   res.json({ success: true, message: 'Epizod yangilandi' });
 });
 
-app.delete('/api/episodes/:id', verifyToken, (req, res) => {
+apiRouter.delete('/episodes/:id', verifyToken, (req, res) => {
   const db = readDB();
   const idx = (db.episodes || []).findIndex(e => String(e.id) === req.params.id);
   if (idx === -1) {
@@ -254,12 +257,12 @@ app.delete('/api/episodes/:id', verifyToken, (req, res) => {
 });
 
 // ----- CATEGORIES -----
-app.get('/api/categories', (req, res) => {
+apiRouter.get('/categories', (req, res) => {
   const db = readDB();
   res.json({ success: true, data: db.categories || [] });
 });
 
-app.post('/api/categories', verifyToken, (req, res) => {
+apiRouter.post('/categories', verifyToken, (req, res) => {
   const db = readDB();
   const { name } = req.body;
   if (!name) {
@@ -275,7 +278,7 @@ app.post('/api/categories', verifyToken, (req, res) => {
   res.status(201).json({ success: true, data: db.categories, message: 'Qo\'shildi' });
 });
 
-app.delete('/api/categories/:name', verifyToken, (req, res) => {
+apiRouter.delete('/categories/:name', verifyToken, (req, res) => {
   const db = readDB();
   if (db.categories) {
     db.categories = db.categories.filter(c => c !== req.params.name);
@@ -285,12 +288,12 @@ app.delete('/api/categories/:name', verifyToken, (req, res) => {
 });
 
 // ----- SETTINGS -----
-app.get('/api/settings', (req, res) => {
+apiRouter.get('/settings', (req, res) => {
   const db = readDB();
   res.json({ success: true, data: db.settings || {} });
 });
 
-app.put('/api/settings', verifyToken, (req, res) => {
+apiRouter.put('/settings', verifyToken, (req, res) => {
   const db = readDB();
   db.settings = { ...(db.settings || {}), ...req.body };
   writeDB(db);
@@ -298,7 +301,7 @@ app.put('/api/settings', verifyToken, (req, res) => {
 });
 
 // ----- SEARCH -----
-app.get('/api/search', (req, res) => {
+apiRouter.get('/search', (req, res) => {
   const db = readDB();
   const q = (req.query.q || '').toLowerCase();
   if (q.length < 1) {
@@ -312,7 +315,7 @@ app.get('/api/search', (req, res) => {
 });
 
 // ----- STATS -----
-app.get('/api/stats', (req, res) => {
+apiRouter.get('/stats', (req, res) => {
   const db = readDB();
   res.json({
     success: true,
@@ -326,5 +329,9 @@ app.get('/api/stats', (req, res) => {
     }
   });
 });
+
+// Mount the API Router under both '/api' and '/' to handle Vercel routing
+app.use('/api', apiRouter);
+app.use('/', apiRouter);
 
 export default app;
